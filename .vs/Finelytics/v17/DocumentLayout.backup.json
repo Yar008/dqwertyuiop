@@ -1,0 +1,89 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\Administrator\\Downloads\\Finelytics\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{87EDC895-C4C8-4BF3-BBFE-45CD3ED4B247}|finelytics\\finelytics.csproj|c:\\users\\administrator\\downloads\\finelytics\\finelytics\\components\\pages\\invites.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{87EDC895-C4C8-4BF3-BBFE-45CD3ED4B247}|finelytics\\finelytics.csproj|solutionrelative:finelytics\\components\\pages\\invites.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{87EDC895-C4C8-4BF3-BBFE-45CD3ED4B247}|finelytics\\finelytics.csproj|c:\\users\\administrator\\downloads\\finelytics\\finelytics\\components\\pages\\groups.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{87EDC895-C4C8-4BF3-BBFE-45CD3ED4B247}|finelytics\\finelytics.csproj|solutionrelative:finelytics\\components\\pages\\groups.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{87EDC895-C4C8-4BF3-BBFE-45CD3ED4B247}|finelytics\\finelytics.csproj|c:\\users\\administrator\\downloads\\finelytics\\finelytics\\components\\pages\\addusertogroup.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{87EDC895-C4C8-4BF3-BBFE-45CD3ED4B247}|finelytics\\finelytics.csproj|solutionrelative:finelytics\\components\\pages\\addusertogroup.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{87EDC895-C4C8-4BF3-BBFE-45CD3ED4B247}|finelytics\\finelytics.csproj|c:\\users\\administrator\\downloads\\finelytics\\finelytics\\invitesarchiveservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{87EDC895-C4C8-4BF3-BBFE-45CD3ED4B247}|finelytics\\finelytics.csproj|solutionrelative:finelytics\\invitesarchiveservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Invites.razor",
+              "DocumentMoniker": "C:\\Users\\Administrator\\Downloads\\Finelytics\\Finelytics\\Components\\Pages\\Invites.razor",
+              "RelativeDocumentMoniker": "Finelytics\\Components\\Pages\\Invites.razor",
+              "ToolTip": "C:\\Users\\Administrator\\Downloads\\Finelytics\\Finelytics\\Components\\Pages\\Invites.razor",
+              "RelativeToolTip": "Finelytics\\Components\\Pages\\Invites.razor",
+              "ViewState": "AgIAABgAAAAAAAAAAAAAAD4AAAAwAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-11-20T11:42:40.598Z",
+              "IsPinned": true,
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "InvitesArchiveService.cs",
+              "DocumentMoniker": "C:\\Users\\Administrator\\Downloads\\Finelytics\\Finelytics\\InvitesArchiveService.cs",
+              "RelativeDocumentMoniker": "Finelytics\\InvitesArchiveService.cs",
+              "ToolTip": "C:\\Users\\Administrator\\Downloads\\Finelytics\\Finelytics\\InvitesArchiveService.cs",
+              "RelativeToolTip": "Finelytics\\InvitesArchiveService.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAYAAAAyAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-11-20T11:55:20.092Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "Groups.razor",
+              "DocumentMoniker": "C:\\Users\\Administrator\\Downloads\\Finelytics\\Finelytics\\Components\\Pages\\Groups.razor",
+              "RelativeDocumentMoniker": "Finelytics\\Components\\Pages\\Groups.razor",
+              "ToolTip": "C:\\Users\\Administrator\\Downloads\\Finelytics\\Finelytics\\Components\\Pages\\Groups.razor",
+              "RelativeToolTip": "Finelytics\\Components\\Pages\\Groups.razor",
+              "ViewState": "AgIAABgAAAAAAAAAAAAAAAkAAABuAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-11-20T10:34:51.527Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "AddUserToGroup.razor",
+              "DocumentMoniker": "C:\\Users\\Administrator\\Downloads\\Finelytics\\Finelytics\\Components\\Pages\\AddUserToGroup.razor",
+              "RelativeDocumentMoniker": "Finelytics\\Components\\Pages\\AddUserToGroup.razor",
+              "ToolTip": "C:\\Users\\Administrator\\Downloads\\Finelytics\\Finelytics\\Components\\Pages\\AddUserToGroup.razor",
+              "RelativeToolTip": "Finelytics\\Components\\Pages\\AddUserToGroup.razor",
+              "ViewState": "AgIAAAwAAAAAAAAAAAAAAAsAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-11-19T20:15:35.649Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

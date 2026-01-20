@@ -1,0 +1,95 @@
+﻿@page "/edit-plan"
+@rendermode Microsoft.AspNetCore.Components.Web.RenderMode.InteractiveServer
+@inject NavigationManager Navigation
+@inject HttpClient Http
+@inject PlansService Service
+<link href="app.css" rel="stylesheet" />
+<div id="plan-form-page">
+    <div class="plan-form-container">
+        <h2 id="plan-form-title">Создать план</h2>
+        <input type="hidden" id="plan-id" name="planId">
+
+        <div class="form-group">
+            <label for="plan-name">Название плана:</label>
+            <input @bind-value="planToEdit.Name" type="text" id="plan-name" name="planName">
+        </div>
+
+        <div class="form-group">
+            <label for="plan-name">Бюджет:</label>
+            <input @bind-value="planToEdit.PlannedAmmount" type="text" id="plan-name" name="planName">
+        </div>
+
+        <div class="form-group date-range-picker">
+            <label>Срок плана:</label>
+            <div class="date-inputs">
+                <div>
+                    <label for="plan-start-date">С:</label>
+                    <input @bind-value="planToEdit.StartDate" type="date" id="plan-start-date" name="planStartDate">
+                </div>
+                <div>
+                    <label for="plan-end-date">:</label>
+                    <input @bind-value="planToEdit.EndDate" type="date" id="plan-end-date" name="planEndDate">
+                </div>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button @onclick="@(() => Edit())" class="btn-primary" id="save-plan-btn">Сохранить</button>
+            @if(GroupId != null)
+            {
+                <button @onclick="@(() => RedirectToPage($"group-plan?user_id={Id}&plan_id={PlanId}&group_id={GroupId}"))" class="btn-secondary" id="cancel-plan-form-btn">Отмена</button>
+            }
+            else
+            {
+                <button @onclick="@(() => RedirectToPage($"home?user_id={Id}&plan_id={PlanId}"))" class="btn-secondary" id="cancel-plan-form-btn">Отмена</button>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    [SupplyParameterFromQuery(Name = "user_id")]
+    public int Id { get; set; }
+
+    [Parameter]
+    [SupplyParameterFromQuery(Name = "plan_id")]
+    public int PlanId { get; set; }
+
+    [Parameter]
+    [SupplyParameterFromQuery(Name = "group_id")]
+    public int? GroupId { get; set; } = null;
+
+    Plan planToEdit = new Plan();
+    public bool isRedirect { get; set; } = false;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if(!isRedirect)
+        {
+            planToEdit = await Http.GetFromJsonAsync<Plan>($"api/plans/{PlanId}");
+        }
+    }
+    void RedirectToPage(string url)
+    {
+        isRedirect = true;
+        Navigation.NavigateTo(url);
+    }
+    void Edit()
+    {
+        if (GroupId != null)
+        {
+            planToEdit.IsEnable = true;
+            PlansService.CurrentPlan = planToEdit;
+            isRedirect = true;
+            Navigation.NavigateTo($"group-plan?user_id={Id}&group_id={GroupId}&action=edit");
+        }
+        else
+        {
+            planToEdit.IsEnable = true;
+            PlansService.CurrentPlan = planToEdit;
+            isRedirect = true;
+            Navigation.NavigateTo($"home?user_id={Id}&action=edit");
+        }
+    }
+}

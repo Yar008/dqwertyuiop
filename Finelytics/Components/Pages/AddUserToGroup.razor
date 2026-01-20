@@ -1,0 +1,112 @@
+﻿@*AddUser -> у текущего юзера не показывается, добавить проверку, 
+if GroupSUsersElement заявка принята, нет или в процессе, если да то показывается, если нет то удаляем элемент из UsersGroups, если в процессе то не показываем*@
+
+
+
+
+
+
+
+
+
+
+
+@page "/add-user-to-group"
+@rendermode Microsoft.AspNetCore.Components.Web.RenderMode.InteractiveServer
+@inject NavigationManager Navigation
+@inject HttpClient Http
+
+<link href="app.css" rel="stylesheet" />
+<div id="add-user-page">
+    <header class="page-header">
+        <button @onclick="@(() => RedirectToPage($"groups?user_id={Id}"))" class="btn-back">← Назад</button>
+        <h1>Добавить пользователя в группу: @group.Name</h1>
+    </header>
+
+    <main class="add-user-content">
+        <div class="search-container">
+            <input type="text" @bind="searchQuery" @bind:event="oninput" placeholder="Введите имя пользователя..." class="search-input" />
+            <button @onclick="@(() => SearchUsers())" class="btn-primary">Поиск</button>
+        </div>
+
+        @if (!string.IsNullOrEmpty(searchQuery) && searchResults.Any())
+        {
+            <div class="search-results">
+                <h4>Найденные пользователи:</h4>
+                <ul>
+                    @foreach (var user in searchResults)
+                    {
+                        <li class="user-search-item">
+                            <span>@user.Nickname</span>
+                            <button @onclick="@(() => SendInvite(user.Id))" class="btn-send-invite">Отправить заявку</button>
+                        </li>
+                    }
+                </ul>
+            </div>
+        }
+        else if (!string.IsNullOrEmpty(searchQuery) && !searchResults.Any())
+        {
+            <p>Пользователи не найдены.</p>
+        }
+    </main>
+</div>
+
+@code {
+    [Parameter]
+    [SupplyParameterFromQuery(Name = "user_id")]
+    public int Id { get; set; }
+
+
+    [Parameter]
+    [SupplyParameterFromQuery(Name = "group_id")]
+    public int GroupId { get; set; }
+
+    private string searchQuery = "";
+    private List<User> searchResults = new List<User>();
+    List<User> allUsers = new();
+    private Group group = new();
+    public bool isRedirect { get; set; } = false;
+    protected override async Task OnParametersSetAsync()
+    {
+        if(!isRedirect)
+        {
+            group = await Http.GetFromJsonAsync<Group>($"api/groups/{GroupId}");
+            allUsers = await Http.GetFromJsonAsync<List<User>>("api/users");
+        }
+    }
+
+    private void SearchUsers()
+    {
+        if (!string.IsNullOrWhiteSpace(searchQuery))
+        {
+            foreach(var u in allUsers)
+            {
+                if(u.Nickname == searchQuery)
+                {
+                    searchResults.Add(u);
+                }
+            }
+        }
+        else
+        {
+            searchResults.Clear();
+        }
+    }
+
+    private void SendInvite(int userId)
+    {
+        InvitesArchive ia = new();
+        ia.UserId = userId;
+        ia.GroupId = GroupId;
+        ia.InviteState = 0;
+        InvitesArchiveService.CurrentInvite = ia;
+        isRedirect = true;
+        Navigation.NavigateTo($"groups?user_id={Id}&group_id={GroupId}&action=send");
+    }
+
+    private void RedirectToPage(string url)
+    {
+        isRedirect = true;
+        Navigation.NavigateTo(url);
+    }
+}

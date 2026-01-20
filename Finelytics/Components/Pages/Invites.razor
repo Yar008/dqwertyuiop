@@ -1,0 +1,72 @@
+﻿@page "/invites"
+@rendermode Microsoft.AspNetCore.Components.Web.RenderMode.InteractiveServer
+@inject NavigationManager Navigation
+@inject HttpClient Http
+<button @onclick="@(() => RedirectToPage($"groups?user_id={Id}"))" class="btn-back">← Назад</button>
+@if (invites != null && invites.Any())
+{
+	foreach (var g in invites)
+	{
+		<div class="group-card">
+			<h3>@g.Value.Name</h3>;
+			<div class="group-actions">
+				<button @onclick="@(() => AcceptInvite(g.Value.Id))" class="btn-secondary">Принять заявку</button>
+				<button @onclick="@(() => DeclineInvite(g.Value.Id))" class="btn-primary">Отклонить заявку</button>
+			</div>
+		</div>
+	}
+}
+@code {
+	[Parameter]
+	[SupplyParameterFromQuery(Name = "user_id")]
+	public int Id { get; set; } = -1;
+	public Dictionary<int, Group> invites { get; set; } = new();
+	public List<InvitesArchive> Archive { get; set; } = new();
+	public bool isRedirect { get; set; } = false;
+	protected override async Task OnParametersSetAsync()
+	{
+		if(!isRedirect)
+		{
+			Archive = await Http.GetFromJsonAsync<List<InvitesArchive>>("api/invitesarchive");
+			List<Group> allGroups = await Http.GetFromJsonAsync<List<Group>>("api/groups");
+			List<int> userInvitesToGroupId = Archive.Where(i => i.UserId == Id).Select(i => i.GroupId).ToList();
+			List<Group> userGroupsToInvite = allGroups.Where(g => userInvitesToGroupId.Contains(g.Id)).ToList();
+			invites.Clear();
+			foreach (var g in userGroupsToInvite)
+			{
+				invites.Add(g.Id, g);
+			}
+		}
+	}
+	public void AcceptInvite(int id)
+	{
+		foreach (var i in Archive)
+		{
+			if (i.GroupId == id && i.UserId == Id)
+			{
+				i.InviteState = 1;
+				InvitesArchiveService.CurrentInvite = i;
+				Navigation.NavigateTo($"groups?user_id={Id}&action=add_user");
+				break;
+			}
+		}
+
+	}
+	public void DeclineInvite(int id)
+	{
+		foreach (var i in Archive)
+		{
+			if (i.GroupId == id && i.UserId == Id)
+			{
+				i.InviteState = -1;
+				InvitesArchiveService.CurrentInvite = i;
+				Navigation.NavigateTo($"groups?user_id={Id}&action=del_user");
+				break;
+			}
+		}
+	}
+	void RedirectToPage(string url)
+	{
+		Navigation.NavigateTo(url);
+	}
+}

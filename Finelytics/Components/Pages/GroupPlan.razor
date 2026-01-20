@@ -1,0 +1,163 @@
+﻿@page "/group-plan" // Принимает ID группы
+@rendermode Microsoft.AspNetCore.Components.Web.RenderMode.InteractiveServer
+@inject NavigationManager Navigation
+@inject HttpClient Http
+
+<link href="app.css" rel="stylesheet" />
+<div id="group-plans-page">
+    <header class="page-header">
+        <button @onclick="@(() => RedirectToPage($"groups?user_id={Id}"))" class="btn-back">← Назад</button>
+		<button @onclick="@(() => RedirectToPage($"create-plan?user_id={Id}&group_id={GroupId}"))" id="create-plan-btn" class="btn-primary switch-page-link">Создать план</button>
+        <h1>План группы: </h1>
+    </header>
+
+    <main class="dashboard-content">
+        <h2>Планы этой группы</h2>
+        <div class="plans-table-container">
+            <table id="plans-table">
+                <thead>
+                    <tr>
+                        <th>Название плана</th>
+                        <th>Срок</th>
+                        <th>Статус</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+				<tbody>
+					@foreach (KeyValuePair<int,Plan> kvp in plans)
+					{
+						<tr class="plan-row" data-plan-id="@kvp.Key">
+							<td class="plan-title">@kvp.Value.Name</td>
+							<td class="plan-date-range">@kvp.Value.StartDate.ToString("dd.mm.yyyy") - @kvp.Value.EndDate.ToString("dd.mm.yyyy")</td>
+							<td class="plan-status">@GetStringFormEnablePlan(kvp.Value)</td>
+							<td class="plan-actions">
+								<button @onclick="@(() => RedirectToPage($"edit-plan?user_id={Id}&plan_id={kvp.Key}&group_id={GroupId}"))" class="btn-edit" data-plan-id="1">Редактировать</button>
+								<button @onclick="@(() => RedirectToPage($"plan-categories?user_id={Id}&plan_id={kvp.Key}&group_id={GroupId}"))" class="btn-details" data-plan-id="1">Категории</button>
+								<button @onclick="@(() => RedirectToPage($"transactions?user_id={Id}&plan_id={kvp.Key}&group_id={GroupId}"))" class="btn-details">Транзакции</button>
+								<button @onclick="@(() => DeletePlan(kvp.Key))" class="btn-close-plan" data-plan-id="1">Закрыть план</button>
+							</td>
+						</tr>
+					}
+				</tbody>
+            </table>
+        </div>
+    </main>
+</div>
+
+@code {
+	[Parameter]
+	[SupplyParameterFromQuery(Name = "user_id")]
+	public int Id { get; set; } = -1;
+
+	[Parameter]
+	[SupplyParameterFromQuery(Name = "del_id")]
+	public int? DeletePlanId { get; set; } = null;
+
+	[Parameter]
+	[SupplyParameterFromQuery(Name = "action")]
+	public string? Action { get; set; }
+
+	[Parameter]
+	[SupplyParameterFromQuery(Name = "group_id")]
+	public int GroupId { get; set; } = -1;
+
+	// public List<Plan> plans { get; set; } = new List<Plan>();
+
+	public Dictionary<int,Plan> plans {get; set;} = new Dictionary<int,Plan>();
+	public bool isInitialized { get; set; } = false;
+	public bool isProcess { get; set; } = false;
+	void RedirectToPage(string url)
+	{
+		Navigation.NavigateTo(url);
+	}
+	protected override void OnInitialized()
+	{
+		isInitialized = true;
+	}
+	protected override async Task OnParametersSetAsync()
+	{
+		if (isProcess) return;
+		if (Action != null)
+		{
+			var action = Action;
+			Action = null;
+			await Process(action);
+		}
+		else
+		{
+			await LoadGroupPlans();
+		}
+	}
+	public async Task Process(string action)
+	{
+		isProcess = true;
+		switch (action)
+		{
+			case "create":
+				if (PlansService.CurrentPlan != null)
+				{
+					await Http.PostAsJsonAsync<Plan>("api/plans", PlansService.CurrentPlan);
+					List<Plan> pls = await Http.GetFromJsonAsync<List<Plan>>("api/plans");
+					GroupPlans groupPlans = new GroupPlans();
+					groupPlans.GroupId = GroupId;
+					groupPlans.PlanId = pls.Last().Id;
+					await Http.PostAsJsonAsync<GroupPlans>("api/groupplans", groupPlans);
+					PlansService.CurrentPlan = null;
+					await LoadGroupPlans();
+				}
+				break;
+			case "delete":
+				await Http.DeleteAsync($"/api/plans/{DeletePlanId}");
+				await LoadGroupPlans();
+				break;
+			case "edit":
+				if (PlansService.CurrentPlan != null)
+				{
+					await Http.PutAsJsonAsync<Plan>($"api/plans/{PlansService.CurrentPlan.Id}", PlansService.CurrentPlan);
+					PlansService.CurrentPlan = null;
+					await LoadGroupPlans();
+				}
+				break;
+		}
+		ClearProcessParams();
+		isProcess = false;
+	}
+	public async Task LoadGroupPlans()
+	{
+		plans.Clear();
+		List<Plan> allPlans = await Http.GetFromJsonAsync<List<Plan>>("api/plans");
+		List<GroupPlans> allGroupsPlans = await Http.GetFromJsonAsync<List<GroupPlans>>("api/groupplans");
+		if(allGroupsPlans.Count > 0)
+		{
+			List<int> allGroupsPlansId = allGroupsPlans.Where(gp => gp.GroupId == GroupId).Select(gp => gp.PlanId).ToList();
+			List<Plan> planss = allPlans.Where(p => allGroupsPlansId.Contains(p.Id)).ToList();
+			foreach(Plan p in planss)
+			{
+				plans.Add(p.Id, p);
+			}
+		}
+	}
+
+	public void DeletePlan(int id)
+	{
+		plans.Remove(id);// ElementAt(Id-1)
+		Navigation.NavigateTo($"group-plan?user_id={Id}&group_id={GroupId}&del_id={id}&action=delete");
+	}
+	public void ClearProcessParams()
+	{
+		Action = null;
+		DeletePlanId = null;
+		Navigation.NavigateTo($"group-plan?user_id={Id}&group_id={GroupId}", replace: true);
+	}
+	public string GetStringFormEnablePlan(Plan plan)
+	{
+		if (plan.IsEnable)
+		{
+			return "???????";
+		}
+		else
+		{
+			return "?????????";
+		}
+	}
+}
